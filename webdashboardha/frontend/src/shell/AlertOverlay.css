@@ -153,16 +153,16 @@
   left: 0;
   right: 0;
   top: 50%;
-  height: 360px;
-  margin-top: -180px;
-  font-size: 340px;
+  height: 150px;
+  margin-top: -75px;
+  font-size: 130px;
   font-weight: 600;
-  line-height: 360px;
+  line-height: 150px;
   letter-spacing: -0.035em;
   text-align: center;
   white-space: nowrap;
   color: #fff;
-  opacity: 0.4;
+  opacity: 0.28;
 }
 
 /* Hint banner (level "hinweis" only): x 112-1008, y 24, 64 high, below the
