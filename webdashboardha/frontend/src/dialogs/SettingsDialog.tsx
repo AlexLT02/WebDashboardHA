@@ -3,12 +3,13 @@ import { Dialog } from "./Dialog";
 import { Icon } from "../controls/icons";
 import { Press } from "../controls/Press";
 import { fetchHostInfo } from "../state/api";
-import { useSettings, useSettingsStore, type Settings, type SnowMode } from "../state/useSettings";
+import { useSettings, useSettingsStore, type NightView, type Settings, type SnowMode } from "../state/useSettings";
 import { DragBar } from "../controls/DragBar";
 import { accentFromHs, applyAccent, hsFromAccent, normalizeAccent } from "../state/accent";
 
 /** "Nachts gedimmt einschalten" (D14): Aus · 10 · 15 · 25 %. */
 const NIGHT_ON = [0, 10, 15, 25];
+const NIGHT_VIEW: [NightView, string][] = [["shade", "Abgedunkelt"], ["clock", "Nur Uhrzeit"]];
 
 const SNOW: [SnowMode, string][] = [
   ["auto", "Auto"],
@@ -151,7 +152,7 @@ export function SettingsDialog() {
         </>
       ) : (
         <>
-          <div className="dlg__gap" />
+          <div className="dlg__gap--sm" />
           <div className="dlg__setting">
             <div className="dlg__setting-t">Nachtfenster</div>
             <div className="dlg__setting-d">Anzeige in dieser Zeit abdunkeln</div>
@@ -166,6 +167,13 @@ export function SettingsDialog() {
               <div className="dlg__label">Endet</div>
               <input type="time" className="dlg__input" value={settings.nightEnd} disabled={!settings.night} onChange={(e) => set("nightEnd", e.target.value)} />
             </div>
+          </div>
+          <div className="qchips qchips--2">
+            {NIGHT_VIEW.map(([view, text]) => (
+              <Press key={view} className={`qchip${settings.nightView === view ? " is-sel" : ""}`} label={`Ansicht nachts ${text}`} onPress={() => set("nightView", view)}>
+                {text}
+              </Press>
+            ))}
           </div>
           <div className="psub">
             Nachts gedimmt einschalten<span>Licht per Symbol im Nachtfenster</span>

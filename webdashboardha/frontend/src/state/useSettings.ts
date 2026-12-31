@@ -10,6 +10,8 @@ export interface Settings {
   night: boolean;
   nightStart: string;
   nightEnd: string;
+  /** Look while asleep: darkened dashboard or only a large dim clock. */
+  nightView: NightView;
   /** Kept for the current NightShade until P6 replaces it (D13). */
   nightDim: number;
   nightFadeSec: number;
@@ -27,12 +29,15 @@ export interface Settings {
   accent: string;
 }
 
+export type NightView = "shade" | "clock";
+
 export type SnowMode = "auto" | "on" | "off";
 
 export const DEFAULT_SETTINGS: Settings = {
   night: false,
   nightStart: "22:00",
   nightEnd: "06:30",
+  nightView: "shade",
   nightDim: 0.85,
   nightFadeSec: 900,
   nightOnPct: 15,

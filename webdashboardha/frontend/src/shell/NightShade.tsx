@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { isNight } from "../state/night";
 import { useStore } from "../state/store";
 import { useUi } from "../state/ui";
-import { now } from "../state/clock";
+import { hhmm } from "../state/format";
+import { now, useMinute } from "../state/clock";
 import type { Settings } from "../state/useSettings";
 
 interface Props {
@@ -15,16 +16,24 @@ const DOOR_WAKE_MS = 60000;
 const WAKE_FADE = "0.35s";
 const SLEEP_FADE = "2.5s";
 
+/** Own component, so only the clock re-renders each minute. */
+function NightClock() {
+  return <div className="night__clock">{hhmm(useMinute())}</div>;
+}
+
 /**
  * Night shade v2 (04 §5.6, D13). Two fixed layers, only their opacity changes:
  * - sleep: four static rectangles (head and, on Start, the Lage column 50 %;
  *   rail and the rest 85 %). It catches the first touch (native touchend with
  *   preventDefault), so a tap in the dark never switches anything;
+ *   With nightView "clock" the rectangles give way to a black screen with a
+ *   large dim clock; touch and door behave the same;
  * - wake: an even 35 % for 30 s after the last touch, back in 2.5 s.
  * The entrance door opening at night wakes it for 60 s without swallowing.
  */
 export function NightShade({ settings }: Props) {
-  const { night: enabled, nightStart, nightEnd } = settings;
+  const { night: enabled, nightStart, nightEnd, nightView } = settings;
+  const clock = nightView === "clock";
   const [inWindow, setInWindow] = useState(false);
   const [awake, setAwake] = useState(false);
   const [fade, setFade] = useState("0s");
@@ -108,13 +117,19 @@ export function NightShade({ settings }: Props) {
     <>
       <div
         ref={layerRef}
-        className={`night night--sleep${onStart ? " is-start" : ""}`}
+        className={`night night--sleep${clock ? " is-clock" : onStart ? " is-start" : ""}`}
         style={{ opacity: sleeping ? 1 : 0, pointerEvents: sleeping ? "auto" : "none", transitionDuration: fade }}
       >
-        <i className="night__r night__rail" />
-        <i className="night__r night__head" />
-        <i className="night__r night__lage" />
-        <i className="night__r night__rest" />
+        {clock ? (
+          <NightClock />
+        ) : (
+          <>
+            <i className="night__r night__rail" />
+            <i className="night__r night__head" />
+            <i className="night__r night__lage" />
+            <i className="night__r night__rest" />
+          </>
+        )}
       </div>
       <div className="night night--wake" style={{ opacity: inWindow && awake ? 1 : 0, transitionDuration: fade }} />
     </>

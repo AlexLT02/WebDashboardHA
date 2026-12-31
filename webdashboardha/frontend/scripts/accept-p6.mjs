@@ -30,7 +30,7 @@ if (!up) {
 }
 
 const board = await (await fetch(`${MOCK}/api/board`)).json();
-const settings = (night) => mock("/api/dashboards/x", { meta: { settings: { night, nightStart: "22:30", nightEnd: "06:30", nightOnPct: 15 } } }, "PUT");
+const settings = (night, more = {}) => mock("/api/dashboards/x", { meta: { settings: { night, nightStart: "22:30", nightEnd: "06:30", nightOnPct: 15, ...more } } }, "PUT");
 const state = (entity_id, s) => mock("/__mock/state", { entity_id, state: s });
 const page = await launch();
 const opacity = (sel) => page.eval(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return e ? getComputedStyle(e).opacity + "|" + getComputedStyle(e).pointerEvents : null; })()`);
@@ -40,6 +40,24 @@ const offLight = () =>
 
 try {
   await mock("/__mock/scenario", { name: "mockup-day" });
+  await page.goto(`${MOCK}/?screen=start`, 8000); // cold start of the mock server
+  // ---- night, clock only ----
+  await settings(true, { nightView: "clock" });
+  await page.goto(`${MOCK}/?screen=start&now=2026-11-12T01:29:00`, 2500);
+  const nc = JSON.parse(await page.eval(`(() => { const e = document.querySelector(".night--sleep"); const t = e.querySelector(".night__clock"); const g = document.createRange(); g.selectNodeContents(t); const r = g.getBoundingClientRect();
+    return JSON.stringify({ text: e.textContent, bg: getComputedStyle(e).backgroundColor, rects: e.querySelectorAll(".night__r").length, left: Math.round(r.left), right: Math.round(r.right), mid: Math.round((r.top + r.bottom) / 2) }); })()`));
+  check("Nachtuhr: nur 01:29 auf Schwarz, mittig", nc.text === "01:29" && nc.bg === "rgb(0, 0, 0)" && nc.rects === 0 && nc.left > 0 && Math.abs(nc.left + nc.right - 1024) < 30 && Math.abs(nc.mid - 384) < 10, JSON.stringify(nc));
+  check("Nachtuhr: deckt und fängt Berührungen", (await opacity(".night--sleep")) === "1|auto");
+  await page.shot(resolve(OUT, "nachtuhr.png"));
+  await clearCalls();
+  await page.tap(300, 400);
+  await sleep(700);
+  check("Nachtuhr: erste Berührung weckt nur", (await calls()).length === 0 && (await opacity(".night--wake")) === "1|none");
+  await page.goto(`${MOCK}/?screen=start&popup=settings&now=2026-11-12T12:00:00`, 2500);
+  const pop = JSON.parse(await page.eval(`(() => { const p = document.querySelector(".popup"); const r = p.getBoundingClientRect(); return JSON.stringify({ top: r.top, bottom: r.bottom, over: p.scrollHeight - p.clientHeight }); })()`));
+  check("Einstellungen passen ohne Scrollen", pop.top >= 0 && pop.bottom <= 768 && pop.over <= 1, JSON.stringify(pop));
+  await page.shot(resolve(OUT, "nachtuhr-einstellungen.png"));
+
   // ---- night ----
   await settings(true);
   await page.goto(`${MOCK}/?screen=start&now=2026-11-12T01:29:00`, 2500);

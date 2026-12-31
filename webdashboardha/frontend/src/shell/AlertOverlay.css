@@ -146,6 +146,24 @@
 .night__lage { left: 688px; right: 0; top: 110px; bottom: 0; }
 .night__rest { left: 96px; top: 110px; bottom: 0; width: 592px; }
 .night--sleep.is-start .night__lage { background: rgba(0, 0, 0, 0.5); }
+/* nightView "clock": opaque black, the header clock enlarged, dimmed white. */
+.night--sleep.is-clock { background: #000; }
+.night__clock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 360px;
+  margin-top: -180px;
+  font-size: 340px;
+  font-weight: 600;
+  line-height: 360px;
+  letter-spacing: -0.035em;
+  text-align: center;
+  white-space: nowrap;
+  color: #fff;
+  opacity: 0.4;
+}
 
 /* Hint banner (level "hinweis" only): x 112-1008, y 24, 64 high, below the
    night shade (z 280), everything under it stays usable. */
